@@ -177,3 +177,90 @@ def train_perceptron(Phi, y, max_epochs=1000):
     # Maximum number of epochs reached without convergence or a cycle.
     return w, int(mistakes), "limit"
 
+# Step 4 - mistake_bound
+def mistake_bound(Phi, y, w_star):
+    """
+    Calculate the theoretical mistake bound from the perceptron
+    convergence theorem.
+
+    The bound is:
+
+        max_i(||phi_i||^2) * ||w_star||^2
+        ----------------------------------
+        (min_i(s_i * (phi_i @ w_star)))^2
+
+    where s_i = 2 * y_i - 1.
+
+    Args:
+        Phi (np.ndarray): Feature matrix of shape (n, m).
+        y (array-like): Desired binary labels of length n.
+        w_star (array-like): Separating weight vector of length m.
+
+    Returns:
+        float: The theoretical upper bound on the number of mistakes.
+
+    Raises:
+        ValueError: If the inputs have incompatible dimensions,
+                    labels are not binary, or the minimum margin
+                    is not strictly positive.
+    """
+    # Convert inputs to float64 for numerical stability.
+    Phi = np.asarray(Phi, dtype=np.float64)
+    y = np.asarray(y)
+    w_star = np.asarray(w_star, dtype=np.float64)
+
+    # Validate input dimensions.
+    if Phi.ndim != 2:
+        raise ValueError("Phi must be a 2D array.")
+
+    if y.ndim != 1 or len(y) != Phi.shape[0]:
+        raise ValueError("y must contain one binary label per row of Phi.")
+
+    if w_star.ndim != 1 or len(w_star) != Phi.shape[1]:
+        raise ValueError("w_star must be a 1D weight vector of length m.")
+
+    if Phi.shape[0] == 0:
+        raise ValueError("Phi must contain at least one training example.")
+
+    if not np.all((y == 0) | (y == 1)):
+        raise ValueError("y must contain only binary labels (0 or 1).")
+
+    if not (
+        np.all(np.isfinite(Phi))
+        and np.all(np.isfinite(w_star))
+    ):
+        raise ValueError("Phi and w_star must contain finite values.")
+
+    # Convert binary labels into signs: 0 -> -1 and 1 -> +1.
+    s = 2.0 * y.astype(np.float64) - 1.0
+
+    # Calculate the signed margin for every training example.
+    margins = s * (Phi @ w_star)
+
+    # Find the smallest margin.
+    min_margin = np.min(margins)
+
+    # A valid separating weight vector must classify every row
+    # strictly correctly, giving a strictly positive margin.
+    if min_margin <= 0:
+        raise ValueError(
+            "w_star must correctly classify every row with "
+            "a strictly positive margin."
+        )
+
+    # Calculate the squared Euclidean norm of each feature vector.
+    row_norms_sq = np.sum(Phi ** 2, axis=1)
+
+    # Find the maximum squared feature-vector norm.
+    max_row_norm_sq = np.max(row_norms_sq)
+
+    # Calculate the squared Euclidean norm of w_star.
+    w_norm_sq = np.sum(w_star ** 2)
+
+    # Calculate the theoretical mistake bound.
+    bound = (
+        max_row_norm_sq * w_norm_sq
+    ) / (min_margin ** 2)
+
+    return float(bound)
+
