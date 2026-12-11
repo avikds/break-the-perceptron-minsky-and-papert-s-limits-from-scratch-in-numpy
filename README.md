@@ -17,6 +17,7 @@ python scaffold.py
 - [x] **5.** is_separable
 - [x] **6.** predicate_order
 - [x] **7.** parity_weights
+- [x] **8.** is_connected
 
 ---
 

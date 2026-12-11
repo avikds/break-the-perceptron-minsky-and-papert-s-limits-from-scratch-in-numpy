@@ -437,3 +437,78 @@ def parity_weights(R):
     # Return the weights as a NumPy int64 array.
     return np.array(weights, dtype=np.int64)
 
+# Step 8 - is_connected
+def is_connected(fig):
+    """
+    Check whether all active cells in a 2-D figure form one
+    connected component using edge-based neighbourhoods.
+
+    Two active cells are neighbours if they share an edge:
+    up, down, left, or right. Diagonal neighbours are not
+    considered connected.
+
+    Args:
+        fig (np.ndarray): A 2-D array containing binary values
+                          (0 for off and 1 for on).
+
+    Returns:
+        bool: True if all active cells form exactly one connected
+              component, False otherwise. An empty figure returns
+              False.
+    """
+    # Convert the input into a NumPy array.
+    fig = np.asarray(fig)
+
+    # Ensure that the figure is two-dimensional.
+    if fig.ndim != 2:
+        raise ValueError("fig must be a 2-D array.")
+
+    # Ensure that the figure contains only binary values.
+    if not np.all((fig == 0) | (fig == 1)):
+        raise ValueError("fig must contain only 0s and 1s.")
+
+    rows, cols = fig.shape
+
+    # Find all active cells.
+    active_cells = np.argwhere(fig == 1)
+
+    # An empty figure is not connected.
+    if len(active_cells) == 0:
+        return False
+
+    # Initialize the visited matrix.
+    visited = np.zeros((rows, cols), dtype=bool)
+
+    # Start DFS from the first active cell.
+    start = tuple(active_cells[0])
+    stack = [start]
+    visited[start] = True
+
+    # Define the four edge-based movement directions.
+    directions = [
+        (-1, 0),  # Up
+        (1, 0),   # Down
+        (0, -1),  # Left
+        (0, 1)    # Right
+    ]
+
+    # Perform Depth-First Search.
+    while stack:
+        r, c = stack.pop()
+
+        # Explore the four neighbouring cells.
+        for dr, dc in directions:
+            nr = r + dr
+            nc = c + dc
+
+            # Check whether the neighbouring cell is within bounds.
+            if 0 <= nr < rows and 0 <= nc < cols:
+
+                # Visit the cell only if it is active and unvisited.
+                if fig[nr, nc] == 1 and not visited[nr, nc]:
+                    visited[nr, nc] = True
+                    stack.append((nr, nc))
+
+    # The figure is connected if every active cell was visited.
+    return bool(np.count_nonzero(visited) == len(active_cells))
+
