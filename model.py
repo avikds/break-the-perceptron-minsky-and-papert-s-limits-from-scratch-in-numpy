@@ -644,3 +644,41 @@ def threshold_layer(X, W, b):
 
     return H
 
+# Step 11 - parity_hidden_layer
+def parity_hidden_layer(R):
+    """
+    Construct a hidden layer that transforms retina patterns
+    into threshold features based on the number of active points.
+
+    The layer contains R threshold units. Unit j (1-indexed)
+    activates when at least j retina points are on.
+
+    Every unit uses a weight of 1 for every input point.
+    Its bias is 0.5 - j.
+
+    Args:
+        R (int): Number of points on the retina.
+
+    Returns:
+        tuple:
+            W (np.ndarray): Weight matrix of shape (R, R),
+                            with dtype np.float64.
+            b (np.ndarray): Bias vector of shape (R,),
+                            with dtype np.float64.
+    """
+    # Validate the number of retina points.
+    if not isinstance(R, (int, np.integer)) or isinstance(R, (bool, np.bool_)):
+        raise ValueError("R must be a non-negative integer.")
+
+    if R < 0:
+        raise ValueError("R must be non-negative.")
+
+    # Each hidden unit assigns weight 1 to every input point.
+    W = np.ones((R, R), dtype=np.float64)
+
+    # Generate biases for units j = 1, 2, ..., R.
+    # The bias of unit j is 0.5 - j.
+    b = 0.5 - np.arange(1, R + 1, dtype=np.float64)
+
+    return W, b
+
