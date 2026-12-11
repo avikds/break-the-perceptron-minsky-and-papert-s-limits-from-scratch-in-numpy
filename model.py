@@ -682,3 +682,45 @@ def parity_hidden_layer(R):
 
     return W, b
 
+# Step 12 - train_two_layer
+def train_two_layer(X, y, W, b, max_epochs=1000):
+    """
+    Train the output unit of a two-layer perceptron while keeping
+    the hidden layer fixed.
+
+    The hidden layer produces binary features using threshold units.
+    A constant feature of 1 is prepended to these hidden features
+    so that the output perceptron can learn its own threshold.
+
+    Only the output-layer weights are updated during training.
+
+    Args:
+        X (np.ndarray): Input patterns of shape (n, R).
+        y (array-like): Desired binary labels of length n.
+        W (np.ndarray): Fixed hidden-layer weight matrix of shape (m, R).
+        b (np.ndarray): Fixed hidden-layer bias vector of shape (m,).
+        max_epochs (int): Maximum number of training passes.
+
+    Returns:
+        tuple:
+            w (np.ndarray): Learned output weights. The first weight
+                            corresponds to the constant feature, and
+                            the remaining weights correspond to the
+                            hidden units.
+            mistakes (int): Total number of training mistakes.
+            outcome (str): Training outcome: "converged", "cycle",
+                           or "limit".
+    """
+    # Compute the fixed hidden-layer activations.
+    H = threshold_layer(X, W, b)
+
+    # Prepend a constant feature of 1 to provide a trainable
+    # bias (threshold) for the output perceptron.
+    Phi = np.column_stack((
+        np.ones(X.shape[0], dtype=np.int64),
+        H
+    )).astype(np.int64)
+
+    # Train only the output unit using the perceptron learning rule.
+    return train_perceptron(Phi, y, max_epochs=max_epochs)
+

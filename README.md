@@ -21,6 +21,7 @@ python scaffold.py
 - [x] **9.** window_features
 - [x] **10.** threshold_layer
 - [x] **11.** parity_hidden_layer
+- [x] **12.** train_two_layer
 
 ---
 
