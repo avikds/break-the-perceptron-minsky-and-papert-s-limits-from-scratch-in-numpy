@@ -16,6 +16,7 @@ python scaffold.py
 - [x] **4.** mistake_bound
 - [x] **5.** is_separable
 - [x] **6.** predicate_order
+- [x] **7.** parity_weights
 
 ---
 

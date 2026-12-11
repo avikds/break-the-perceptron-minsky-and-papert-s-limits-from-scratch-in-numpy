@@ -405,3 +405,35 @@ def predicate_order(y, R):
         "No separable representation found, even with full-size masks."
     )
 
+# Step 7 - parity_weights
+def parity_weights(R):
+    """
+    Generate perceptron weights that compute parity on R retina points.
+
+    The weights are aligned with the masks returned by all_masks(R, R).
+
+    The empty mask receives weight -1.
+    Every non-empty mask of size j receives weight -(-2)**j.
+
+    These weights produce a weighted sum of +1 for odd parity
+    and -1 for even parity.
+
+    Args:
+        R (int): Number of points on the retina.
+
+    Returns:
+        np.ndarray: Weight vector of dtype np.int64, with one
+                    weight for each mask in all_masks(R, R).
+    """
+    # Generate all possible masks, including the empty mask.
+    masks = all_masks(R, R)
+
+    # Assign weights according to the size of each mask.
+    weights = [
+        -1 if len(mask) == 0 else -((-2) ** len(mask))
+        for mask in masks
+    ]
+
+    # Return the weights as a NumPy int64 array.
+    return np.array(weights, dtype=np.int64)
+
