@@ -590,3 +590,57 @@ def window_features(figs, h, w):
     # Handle cases where no valid window positions exist.
     return np.empty((n, 0), dtype=np.int64)
 
+# Step 10 - threshold_layer
+def threshold_layer(X, W, b):
+    """
+    Apply a layer of threshold units to a batch of input patterns.
+
+    Each hidden unit uses its own weight vector and bias but
+    receives the same input patterns.
+
+    A unit activates when its weighted input plus bias is
+    strictly greater than zero. Otherwise, it outputs zero.
+
+    Args:
+        X (np.ndarray): Input patterns of shape (n, R).
+        W (np.ndarray): Hidden-unit weight matrix of shape (m, R).
+                        Each row contains the weights of one unit.
+        b (np.ndarray): Bias vector of shape (m,), containing
+                        one bias for each hidden unit.
+
+    Returns:
+        np.ndarray: Binary activation matrix of shape (n, m),
+                    with dtype np.int64.
+    """
+    # Convert inputs to NumPy arrays.
+    X = np.asarray(X)
+    W = np.asarray(W)
+    b = np.asarray(b)
+
+    # Validate input dimensions.
+    if X.ndim != 2:
+        raise ValueError("X must be a 2D array.")
+
+    if W.ndim != 2:
+        raise ValueError("W must be a 2D array.")
+
+    if b.ndim != 1:
+        raise ValueError("b must be a 1D array.")
+
+    # Ensure that the input and weight dimensions are compatible.
+    if X.shape[1] != W.shape[1]:
+        raise ValueError("X and W must have the same number of input features.")
+
+    # Ensure that each hidden unit has exactly one bias.
+    if W.shape[0] != b.shape[0]:
+        raise ValueError("The number of biases must match the number of hidden units.")
+
+    # Calculate the weighted sums and add the corresponding biases.
+    weighted_sums = X @ W.T + b
+
+    # Apply the threshold activation function.
+    # A sum of exactly zero produces an output of zero.
+    H = (weighted_sums > 0).astype(np.int64)
+
+    return H
+

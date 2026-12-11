@@ -19,6 +19,7 @@ python scaffold.py
 - [x] **7.** parity_weights
 - [x] **8.** is_connected
 - [x] **9.** window_features
+- [x] **10.** threshold_layer
 
 ---
 
