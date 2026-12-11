@@ -512,3 +512,81 @@ def is_connected(fig):
     # The figure is connected if every active cell was visited.
     return bool(np.count_nonzero(visited) == len(active_cells))
 
+# Step 9 - window_features
+def window_features(figs, h, w):
+    """
+    Generate binary features from all possible h-by-w windows
+    across a batch of 2-D figures.
+
+    For each window position:
+        1. Extract the window from every figure.
+        2. Flatten each window into a row of h*w values.
+        3. Find the distinct patterns using np.unique, which
+           sorts the patterns lexicographically.
+        4. Create one binary feature column for each distinct
+           pattern, indicating which figures contain it.
+
+    Window positions are visited row by row, from left to right.
+
+    Args:
+        figs (np.ndarray): Integer array of shape (n, H, W),
+                           containing n binary figures.
+        h (int): Number of rows in each window.
+        w (int): Number of columns in each window.
+
+    Returns:
+        np.ndarray: Feature matrix of shape (n, total_columns)
+                    with dtype np.int64.
+    """
+    # Convert the input into a NumPy array.
+    figs = np.asarray(figs)
+
+    # Validate the input dimensions.
+    if figs.ndim != 3:
+        raise ValueError("figs must be a 3-D array of shape (n, H, W).")
+
+    if not np.all((figs == 0) | (figs == 1)):
+        raise ValueError("figs must contain only binary values (0 or 1).")
+
+    if not isinstance(h, (int, np.integer)) or isinstance(h, (bool, np.bool_)):
+        raise ValueError("h must be a positive integer.")
+
+    if not isinstance(w, (int, np.integer)) or isinstance(w, (bool, np.bool_)):
+        raise ValueError("w must be a positive integer.")
+
+    if h <= 0 or w <= 0:
+        raise ValueError("h and w must be positive integers.")
+
+    # Get the number of figures and their dimensions.
+    n, H, W = figs.shape
+
+    # Store the generated feature columns.
+    columns = []
+
+    # Visit every valid window position, row by row.
+    for r in range(H - h + 1):
+        for c in range(W - w + 1):
+
+            # Extract the current window from every figure
+            # and flatten it into a row of h*w values.
+            views = figs[:, r:r + h, c:c + w].reshape(n, h * w)
+
+            # Find all distinct patterns in sorted order.
+            unique_patterns = np.unique(views, axis=0)
+
+            # Create one binary feature for each distinct pattern.
+            for pattern in unique_patterns:
+
+                # A figure receives 1 if its window matches
+                # the current pattern, and 0 otherwise.
+                feature = np.all(views == pattern, axis=1)
+
+                columns.append(feature.astype(np.int64))
+
+    # Combine all feature columns into a single matrix.
+    if columns:
+        return np.column_stack(columns).astype(np.int64)
+
+    # Handle cases where no valid window positions exist.
+    return np.empty((n, 0), dtype=np.int64)
+
