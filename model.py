@@ -343,3 +343,65 @@ def is_separable(Phi, y):
     # Status 0 indicates that an optimal feasible solution was found.
     return result.status == 0
 
+# Step 6 - predicate_order
+def predicate_order(y, R):
+    """
+    Determine the smallest mask size required for a perceptron
+    to represent a given Boolean predicate on R retina points.
+
+    For each k from 0 through R:
+        1. Generate all masks of size at most k.
+        2. Evaluate these masks on every possible retina pattern.
+        3. Check whether the resulting features can represent
+           the given truth table using a perceptron.
+
+    The first successful k is returned as the predicate's order.
+
+    Args:
+        y (array-like): Boolean truth table containing 2**R binary
+                        answers, in the order returned by all_inputs(R).
+        R (int): Number of points on the retina.
+
+    Returns:
+        int: The smallest mask size k that makes the predicate
+             linearly separable.
+    """
+    # Validate the number of retina points.
+    if not isinstance(R, (int, np.integer)) or isinstance(R, (bool, np.bool_)):
+        raise ValueError("R must be a non-negative integer.")
+
+    if R < 0:
+        raise ValueError("R must be non-negative.")
+
+    # Convert the truth table into a NumPy array.
+    y = np.asarray(y)
+
+    # Validate the truth table.
+    if y.ndim != 1 or len(y) != 2**R:
+        raise ValueError("y must contain exactly 2**R binary answers.")
+
+    if not np.all((y == 0) | (y == 1)):
+        raise ValueError("y must contain only binary labels (0 or 1).")
+
+    # Generate all possible retina patterns in counting order.
+    X = all_inputs(R)
+
+    # Test increasing mask sizes, starting with the empty mask.
+    for k in range(R + 1):
+
+        # Generate every mask containing at most k retina points.
+        masks = all_masks(R, k)
+
+        # Evaluate the masks to construct the feature matrix.
+        Phi = mask_features(X, masks)
+
+        # Check whether a perceptron can represent the predicate.
+        if is_separable(Phi, y):
+            return int(k)
+
+    # The full set of masks (k = R) can represent every Boolean
+    # predicate. Reaching this point indicates an unexpected failure.
+    raise RuntimeError(
+        "No separable representation found, even with full-size masks."
+    )
+

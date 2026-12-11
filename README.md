@@ -15,6 +15,7 @@ python scaffold.py
 - [x] **3.** train_perceptron
 - [x] **4.** mistake_bound
 - [x] **5.** is_separable
+- [x] **6.** predicate_order
 
 ---
 
