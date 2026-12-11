@@ -264,3 +264,82 @@ def mistake_bound(Phi, y, w_star):
 
     return float(bound)
 
+# Step 5 - is_separable
+from scipy.optimize import linprog
+
+
+def is_separable(Phi, y):
+    """
+    Determine whether a feature matrix is linearly separable
+    using a linear programming feasibility problem.
+
+    The objective is to find a weight vector w satisfying:
+
+        s[i] * (Phi[i] @ w) >= 1
+
+    for every training example, where s = 2*y - 1.
+
+    The corresponding linear programming constraints are:
+
+        A_ub @ w <= b_ub
+
+    with:
+        A_ub = -s[:, None] * Phi
+        b_ub = -np.ones(n)
+
+    The optimization has a zero cost vector because only
+    feasibility, rather than minimization, is required.
+
+    Args:
+        Phi (np.ndarray): Feature matrix of shape (n, m).
+        y (array-like): Desired binary labels of length n.
+
+    Returns:
+        bool: True if a valid separating weight vector exists,
+              False otherwise.
+    """
+    # Convert inputs to float64 for the linear programming solver.
+    Phi = np.asarray(Phi, dtype=np.float64)
+    y = np.asarray(y)
+
+    # Validate input dimensions.
+    if Phi.ndim != 2:
+        raise ValueError("Phi must be a 2D array.")
+
+    if y.ndim != 1 or len(y) != Phi.shape[0]:
+        raise ValueError("y must contain one label per row of Phi.")
+
+    if Phi.shape[0] == 0 or Phi.shape[1] == 0:
+        raise ValueError("Phi must contain at least one row and one column.")
+
+    if not np.all((y == 0) | (y == 1)):
+        raise ValueError("y must contain only binary labels (0 or 1).")
+
+    if not np.all(np.isfinite(Phi)):
+        raise ValueError("Phi must contain only finite values.")
+
+    # Convert binary labels into signs: 0 -> -1 and 1 -> +1.
+    s = 2.0 * y.astype(np.float64) - 1.0
+
+    # Construct the inequality constraints:
+    # s[i] * (Phi[i] @ w) >= 1
+    # is equivalent to:
+    # -s[i] * (Phi[i] @ w) <= -1.
+    A_ub = -s[:, None] * Phi
+    b_ub = -np.ones(Phi.shape[0], dtype=np.float64)
+
+    # Create a zero cost vector since this is a feasibility problem.
+    c = np.zeros(Phi.shape[1], dtype=np.float64)
+
+    # Solve the linear programming problem.
+    result = linprog(
+        c,
+        A_ub=A_ub,
+        b_ub=b_ub,
+        bounds=(None, None),
+        method="highs"
+    )
+
+    # Status 0 indicates that an optimal feasible solution was found.
+    return result.status == 0
+

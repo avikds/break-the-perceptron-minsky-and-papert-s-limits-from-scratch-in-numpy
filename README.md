@@ -14,6 +14,7 @@ python scaffold.py
 - [x] **2.** mask_features
 - [x] **3.** train_perceptron
 - [x] **4.** mistake_bound
+- [x] **5.** is_separable
 
 ---
 
