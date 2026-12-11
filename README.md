@@ -11,6 +11,7 @@ python scaffold.py
 ## Steps
 
 - [x] **1.** all_masks
+- [x] **2.** mask_features
 
 ---
 
